@@ -125,7 +125,7 @@ class TxTile extends StatelessWidget {
       ),
       title: Text(judul, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis),
-      trailing: Text(teks, style: TextStyle(color: warna, fontWeight: FontWeight.w600)),
+      trailing: Text(teks, style: TextStyle(color: warna, fontWeight: FontWeight.w700, fontSize: 14)),
     );
   }
 }
