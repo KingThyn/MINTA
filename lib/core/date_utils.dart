@@ -55,3 +55,6 @@ String formatTanggal(DateTime d) => '${d.day} ${namaBulanPendek(d.month)} ${d.ye
 
 String formatTanggalPanjang(DateTime d) =>
     '${_hari[d.weekday - 1]}, ${formatTanggal(d)}';
+
+bool isSameDay(DateTime a, DateTime b) =>
+    a.year == b.year && a.month == b.month && a.day == b.day;

@@ -70,4 +70,15 @@ void main() {
       expect(addMonths(DateTime(2026, 1, 1), -2), DateTime(2025, 11, 1));
     });
   });
+
+  group('isSameDay', () {
+    test('hari yang sama walau jamnya berbeda', () {
+      expect(isSameDay(DateTime(2026, 12, 17, 0, 5), DateTime(2026, 12, 17, 23, 59)), isTrue);
+    });
+    test('hari berbeda, bulan berbeda, tahun berbeda', () {
+      expect(isSameDay(DateTime(2026, 12, 17), DateTime(2026, 12, 18)), isFalse);
+      expect(isSameDay(DateTime(2026, 12, 17), DateTime(2026, 11, 17)), isFalse);
+      expect(isSameDay(DateTime(2026, 12, 17), DateTime(2025, 12, 17)), isFalse);
+    });
+  });
 }
