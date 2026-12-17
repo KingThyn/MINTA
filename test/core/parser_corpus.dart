@@ -1,0 +1,248 @@
+/// Kalimat uji untuk parser: ditulis seperti orang mengetik sungguhan.
+/// Sengaja menyertakan 10 nama toko yang tidak mungkin dikenal parser lokal
+/// (kelompok "tak dikenal") supaya angka akurasi tidak terlalu optimistis.
+class Kasus {
+  const Kasus(this.input, this.amount, this.jenis, this.kategori, this.dompet, [this.ke]);
+
+  final String input;
+  final int amount;
+
+  /// 'pengeluaran' | 'pemasukan' | 'transfer'
+  final String jenis;
+
+  /// Nama kategori; kosong untuk transfer.
+  final String kategori;
+
+  /// Dompet asal (atau dompet transaksi).
+  final String dompet;
+
+  /// Dompet tujuan, hanya untuk transfer.
+  final String? ke;
+}
+
+const _mm = 'Makan & Minum';
+const _tr = 'Transportasi';
+const _bl = 'Belanja';
+const _tg = 'Tagihan';
+const _hb = 'Hiburan';
+const _ks = 'Kesehatan';
+const _pd = 'Pendidikan';
+const _rm = 'Rumah';
+const _ln = 'Lainnya';
+const _out = 'pengeluaran';
+const _in = 'pemasukan';
+
+const kCorpus = <Kasus>[
+  // --- Makan & Minum
+  Kasus('kopi 18rb gopay', 18000, _out, _mm, 'GoPay'),
+  Kasus('makan siang 25rb', 25000, _out, _mm, 'Tunai'),
+  Kasus('nasi padang 28k', 28000, _out, _mm, 'Tunai'),
+  Kasus('sarapan bubur ayam 15rb ovo', 15000, _out, _mm, 'OVO'),
+  Kasus('beli kopi susu 22.000', 22000, _out, _mm, 'Tunai'),
+  Kasus('bakso 20rb', 20000, _out, _mm, 'Tunai'),
+  Kasus('makan malam di warteg 17000', 17000, _out, _mm, 'Tunai'),
+  Kasus('jajan snack 12rb dana', 12000, _out, _mm, 'DANA'),
+  Kasus('es teh 5rb', 5000, _out, _mm, 'Tunai'),
+  Kasus('gofood ayam geprek 35rb gopay', 35000, _out, _mm, 'GoPay'),
+  Kasus('grabfood 48.500 ovo', 48500, _out, _mm, 'OVO'),
+  Kasus('boba 28rb shopeepay', 28000, _out, _mm, 'ShopeePay'),
+  Kasus('martabak 45k', 45000, _out, _mm, 'Tunai'),
+  Kasus('kfc 62rb dana', 62000, _out, _mm, 'DANA'),
+  Kasus('mcd 55000', 55000, _out, _mm, 'Tunai'),
+  Kasus('sate padang 30rb', 30000, _out, _mm, 'Tunai'),
+  Kasus('makan bareng temen 150rb', 150000, _out, _mm, 'Tunai'),
+  Kasus('sarapan 10rb', 10000, _out, _mm, 'Tunai'),
+  Kasus('ngopi 25rb bca', 25000, _out, _mm, 'Rekening Bank'),
+  Kasus('nasi goreng 20 rb', 20000, _out, _mm, 'Tunai'),
+  Kasus('minum 7rb', 7000, _out, _mm, 'Tunai'),
+  Kasus('soto ayam 18rb gopay', 18000, _out, _mm, 'GoPay'),
+  Kasus('roti 15.000', 15000, _out, _mm, 'Tunai'),
+  Kasus('seblak 17rb', 17000, _out, _mm, 'Tunai'),
+  Kasus('es krim 9rb', 9000, _out, _mm, 'Tunai'),
+  Kasus('beli makan 40rb ovo', 40000, _out, _mm, 'OVO'),
+  Kasus('bubur 12000', 12000, _out, _mm, 'Tunai'),
+  Kasus('pizza 120rb dana', 120000, _out, _mm, 'DANA'),
+  Kasus('mie ayam 14rb', 14000, _out, _mm, 'Tunai'),
+  Kasus('kopi 2 gelas 36rb', 36000, _out, _mm, 'Tunai'),
+  Kasus('beli 3 kopi 54rb', 54000, _out, _mm, 'Tunai'),
+  Kasus('ayam 1 ekor 55rb', 55000, _out, _mm, 'Tunai'),
+  Kasus('Makan siang Rp 25.000', 25000, _out, _mm, 'Tunai'),
+  Kasus('KOPI 18RB', 18000, _out, _mm, 'Tunai'),
+  Kasus('gorengan 10rb', 10000, _out, _mm, 'Tunai'),
+  Kasus('lunch 45rb gopay', 45000, _out, _mm, 'GoPay'),
+  Kasus('dinner sushi 180rb bca', 180000, _out, _mm, 'Rekening Bank'),
+  Kasus('traktir makan 80rb', 80000, _out, _mm, 'Tunai'),
+  Kasus('kopi 18rb gopay kemarin', 18000, _out, _mm, 'GoPay'),
+  Kasus('makan siang 25rb tadi', 25000, _out, _mm, 'Tunai'),
+  Kasus('bakso 20rb kemarin', 20000, _out, _mm, 'Tunai'),
+  // --- Transportasi
+  Kasus('bensin 50rb', 50000, _out, _tr, 'Tunai'),
+  Kasus('pertamax 100rb', 100000, _out, _tr, 'Tunai'),
+  Kasus('parkir 2000', 2000, _out, _tr, 'Tunai'),
+  Kasus('grab 25rb gopay', 25000, _out, _tr, 'GoPay'),
+  Kasus('gojek 18.500 gopay', 18500, _out, _tr, 'GoPay'),
+  Kasus('tol 15k', 15000, _out, _tr, 'Tunai'),
+  Kasus('ojek 10rb', 10000, _out, _tr, 'Tunai'),
+  Kasus('naik krl 5000', 5000, _out, _tr, 'Tunai'),
+  Kasus('transjakarta 3.500', 3500, _out, _tr, 'Tunai'),
+  Kasus('service motor 150rb', 150000, _out, _tr, 'Tunai'),
+  Kasus('isi bensin 35000 tunai', 35000, _out, _tr, 'Tunai'),
+  Kasus('taksi 80rb', 80000, _out, _tr, 'Tunai'),
+  Kasus('gocar 45rb gopay', 45000, _out, _tr, 'GoPay'),
+  Kasus('angkot 4000', 4000, _out, _tr, 'Tunai'),
+  Kasus('mrt 14000 ovo', 14000, _out, _tr, 'OVO'),
+  Kasus('tiket kereta 250rb bca', 250000, _out, _tr, 'Rekening Bank'),
+  Kasus('ongkos ojol 22rb dana', 22000, _out, _tr, 'DANA'),
+  Kasus('parkir mall 5rb', 5000, _out, _tr, 'Tunai'),
+  Kasus('pertalite 25rb', 25000, _out, _tr, 'Tunai'),
+  Kasus('cuci motor 15rb', 15000, _out, _tr, 'Tunai'),
+  Kasus('bensin Rp50.000,-', 50000, _out, _tr, 'Tunai'),
+  Kasus('parkir rp2000', 2000, _out, _tr, 'Tunai'),
+  Kasus('bensin 50 rb', 50000, _out, _tr, 'Tunai'),
+  Kasus('tiket pesawat 1.250.000 bca', 1250000, _out, _tr, 'Rekening Bank'),
+  Kasus('ganti oli 85rb', 85000, _out, _tr, 'Tunai'),
+  Kasus('bensin 50rb kemarin', 50000, _out, _tr, 'Tunai'),
+  Kasus('parkir 2000 tadi pagi', 2000, _out, _tr, 'Tunai'),
+  // --- Belanja
+  Kasus('belanja bulanan 450rb', 450000, _out, _bl, 'Tunai'),
+  Kasus('indomaret 32rb', 32000, _out, _bl, 'Tunai'),
+  Kasus('alfamart 21.500', 21500, _out, _bl, 'Tunai'),
+  Kasus('beli baju 150rb', 150000, _out, _bl, 'Tunai'),
+  Kasus('shopee 89rb shopeepay', 89000, _out, _bl, 'ShopeePay'),
+  Kasus('sepatu 350rb', 350000, _out, _bl, 'Tunai'),
+  Kasus('skincare 120rb', 120000, _out, _bl, 'Tunai'),
+  Kasus('beli sabun dan shampoo 40rb', 40000, _out, _bl, 'Tunai'),
+  Kasus('tokopedia 230rb bca', 230000, _out, _bl, 'Rekening Bank'),
+  Kasus('belanja sayur di pasar 60rb', 60000, _out, _bl, 'Tunai'),
+  Kasus('beras 5kg 70rb', 70000, _out, _bl, 'Tunai'),
+  Kasus('minyak goreng 2 liter 38rb', 38000, _out, _bl, 'Tunai'),
+  Kasus('telur 1 kg 30rb', 30000, _out, _bl, 'Tunai'),
+  Kasus('kaos 80rb', 80000, _out, _bl, 'Tunai'),
+  Kasus('tas baru 250rb', 250000, _out, _bl, 'Tunai'),
+  Kasus('lazada 175rb dana', 175000, _out, _bl, 'DANA'),
+  Kasus('supermarket 210rb', 210000, _out, _bl, 'Tunai'),
+  Kasus('beli celana 199.000', 199000, _out, _bl, 'Tunai'),
+  Kasus('sembako 150k', 150000, _out, _bl, 'Tunai'),
+  Kasus('belanja 85rb gopay', 85000, _out, _bl, 'GoPay'),
+  Kasus('tiktokshop 99rb', 99000, _out, _bl, 'Tunai'),
+  Kasus('beli baju 1,5 juta', 1500000, _out, _bl, 'Tunai'),
+  Kasus('laptop 8jt', 8000000, _out, _bl, 'Tunai'),
+  Kasus('hp baru 3,2jt bca', 3200000, _out, _bl, 'Rekening Bank'),
+  Kasus('indomaret 32rb tgl 3', 32000, _out, _bl, 'Tunai'),
+  // --- Tagihan
+  Kasus('listrik 150rb', 150000, _out, _tg, 'Tunai'),
+  Kasus('token pln 100k', 100000, _out, _tg, 'Tunai'),
+  Kasus('wifi 350rb bca', 350000, _out, _tg, 'Rekening Bank'),
+  Kasus('indihome 380.000', 380000, _out, _tg, 'Tunai'),
+  Kasus('pulsa 25rb dana', 25000, _out, _tg, 'DANA'),
+  Kasus('paket data 60rb ovo', 60000, _out, _tg, 'OVO'),
+  Kasus('bpjs 42rb', 42000, _out, _tg, 'Tunai'),
+  Kasus('cicilan motor 1,2jt bca', 1200000, _out, _tg, 'Rekening Bank'),
+  Kasus('bayar pdam 85rb', 85000, _out, _tg, 'Tunai'),
+  Kasus('kuota internet 50k', 50000, _out, _tg, 'Tunai'),
+  Kasus('pajak motor 350rb', 350000, _out, _tg, 'Tunai'),
+  Kasus('asuransi 500rb', 500000, _out, _tg, 'Tunai'),
+  Kasus('iuran rt 50rb', 50000, _out, _tg, 'Tunai'),
+  Kasus('bayar listrik 200rb', 200000, _out, _tg, 'Tunai'),
+  Kasus('cicilan hp 750rb', 750000, _out, _tg, 'Tunai'),
+  Kasus('bayar listrik 1,1jt', 1100000, _out, _tg, 'Tunai'),
+  Kasus('bayar listrik 150rb tanggal 5', 150000, _out, _tg, 'Tunai'),
+  // --- Hiburan
+  Kasus('nonton bioskop 50rb', 50000, _out, _hb, 'Tunai'),
+  Kasus('netflix 54rb', 54000, _out, _hb, 'Tunai'),
+  Kasus('spotify 55k ovo', 55000, _out, _hb, 'OVO'),
+  Kasus('tiket konser 750rb', 750000, _out, _hb, 'Tunai'),
+  Kasus('main game 20rb', 20000, _out, _hb, 'Tunai'),
+  Kasus('topup diamond ml 100rb', 100000, _out, _hb, 'Tunai'),
+  Kasus('karaoke 120rb', 120000, _out, _hb, 'Tunai'),
+  Kasus('liburan ke bali 2jt', 2000000, _out, _hb, 'Tunai'),
+  Kasus('nongkrong 60rb', 60000, _out, _hb, 'Tunai'),
+  Kasus('langganan youtube 59rb', 59000, _out, _hb, 'Tunai'),
+  Kasus('steam 150rb', 150000, _out, _hb, 'Tunai'),
+  Kasus('wisata 200rb', 200000, _out, _hb, 'Tunai'),
+  Kasus('nonton film 40rb gopay', 40000, _out, _hb, 'GoPay'),
+  Kasus('tiket bioskop 100rb', 100000, _out, _hb, 'Tunai'),
+  // --- Kesehatan
+  Kasus('beli obat 35rb', 35000, _out, _ks, 'Tunai'),
+  Kasus('dokter 250rb', 250000, _out, _ks, 'Tunai'),
+  Kasus('apotek 48.000', 48000, _out, _ks, 'Tunai'),
+  Kasus('vitamin 90rb', 90000, _out, _ks, 'Tunai'),
+  Kasus('periksa gigi 300rb', 300000, _out, _ks, 'Tunai'),
+  Kasus('klinik 150rb bca', 150000, _out, _ks, 'Rekening Bank'),
+  Kasus('rumah sakit 1,5jt', 1500000, _out, _ks, 'Tunai'),
+  Kasus('masker 20rb', 20000, _out, _ks, 'Tunai'),
+  Kasus('beli obat 35rb 2 hari lalu', 35000, _out, _ks, 'Tunai'),
+  // --- Pendidikan
+  Kasus('beli buku 85rb', 85000, _out, _pd, 'Tunai'),
+  Kasus('spp 500rb', 500000, _out, _pd, 'Tunai'),
+  Kasus('kursus bahasa 300rb', 300000, _out, _pd, 'Tunai'),
+  Kasus('fotokopi 7rb', 7000, _out, _pd, 'Tunai'),
+  Kasus('ukt 3jt', 3000000, _out, _pd, 'Tunai'),
+  Kasus('les privat 200rb', 200000, _out, _pd, 'Tunai'),
+  Kasus('alat tulis 25rb', 25000, _out, _pd, 'Tunai'),
+  // --- Rumah
+  Kasus('bayar kos 1,2jt', 1200000, _out, _rm, 'Tunai'),
+  Kasus('galon 20rb', 20000, _out, _rm, 'Tunai'),
+  Kasus('gas elpiji 25rb', 25000, _out, _rm, 'Tunai'),
+  Kasus('laundry 30rb', 30000, _out, _rm, 'Tunai'),
+  Kasus('kontrakan 2jt', 2000000, _out, _rm, 'Tunai'),
+  Kasus('beli sapu 15rb', 15000, _out, _rm, 'Tunai'),
+  Kasus('sewa kos 900rb', 900000, _out, _rm, 'Tunai'),
+  Kasus('perabot 350rb', 350000, _out, _rm, 'Tunai'),
+  // --- Lainnya
+  Kasus('sedekah 50rb', 50000, _out, _ln, 'Tunai'),
+  Kasus('zakat 100rb', 100000, _out, _ln, 'Tunai'),
+  Kasus('donasi 25rb dana', 25000, _out, _ln, 'DANA'),
+  Kasus('transfer ke ibu 500rb', 500000, _out, _ln, 'Tunai'),
+  Kasus('kirim uang ke adik 300rb', 300000, _out, _ln, 'Tunai'),
+  Kasus('beli kado 100rb', 100000, _out, _ln, 'Tunai'),
+  Kasus('denda 50rb', 50000, _out, _ln, 'Tunai'),
+  Kasus('infaq jumat 20rb', 20000, _out, _ln, 'Tunai'),
+  // --- Tak dikenal (parser lokal memang tidak bisa; butuh AI cadangan)
+  Kasus('starbucks 55rb', 55000, _out, _mm, 'Tunai'),
+  Kasus('hokben 45rb', 45000, _out, _mm, 'Tunai'),
+  Kasus('janji jiwa 24rb', 24000, _out, _mm, 'Tunai'),
+  Kasus('xxi 50rb', 50000, _out, _hb, 'Tunai'),
+  Kasus('alfamidi 18rb', 18000, _out, _bl, 'Tunai'),
+  Kasus('superindo 130rb', 130000, _out, _bl, 'Tunai'),
+  Kasus('bluebird 65rb', 65000, _out, _tr, 'Tunai'),
+  Kasus('shell 100rb', 100000, _out, _tr, 'Tunai'),
+  Kasus('biznet 400rb', 400000, _out, _tg, 'Tunai'),
+  Kasus('guardian 55rb', 55000, _out, _ks, 'Tunai'),
+  // --- Pemasukan
+  Kasus('gaji 5jt', 5000000, _in, 'Gaji', 'Tunai'),
+  Kasus('gaji 5jt bca', 5000000, _in, 'Gaji', 'Rekening Bank'),
+  Kasus('gajian 4,5jt', 4500000, _in, 'Gaji', 'Tunai'),
+  Kasus('bonus 1jt', 1000000, _in, 'Bonus', 'Tunai'),
+  Kasus('thr 2jt', 2000000, _in, 'Bonus', 'Tunai'),
+  Kasus('dapat komisi 350rb', 350000, _in, 'Bonus', 'Tunai'),
+  Kasus('terima uang jualan 200rb', 200000, _in, 'Usaha', 'Tunai'),
+  Kasus('untung jualan 150rb', 150000, _in, 'Usaha', 'Tunai'),
+  Kasus('freelance 750rb dana', 750000, _in, 'Usaha', 'DANA'),
+  Kasus('hadiah ulang tahun 100rb', 100000, _in, 'Hadiah', 'Tunai'),
+  Kasus('dikasih ibu 200rb', 200000, _in, 'Hadiah', 'Tunai'),
+  Kasus('cashback 15rb ovo', 15000, _in, 'Pemasukan Lain', 'OVO'),
+  Kasus('dapat angpao 50rb', 50000, _in, 'Hadiah', 'Tunai'),
+  Kasus('terima gaji 6jt mandiri', 6000000, _in, 'Gaji', 'Rekening Bank'),
+  Kasus('pemasukan lain 25rb', 25000, _in, 'Pemasukan Lain', 'Tunai'),
+  Kasus('bonus tahunan 3jt bca', 3000000, _in, 'Bonus', 'Rekening Bank'),
+  Kasus('honor mengajar 400rb', 400000, _in, 'Gaji', 'Tunai'),
+  Kasus('insentif 600rb', 600000, _in, 'Bonus', 'Tunai'),
+  Kasus('omzet hari ini 800rb', 800000, _in, 'Usaha', 'Tunai'),
+  Kasus('refund tokopedia 75rb', 75000, _in, 'Pemasukan Lain', 'Tunai'),
+  Kasus('gaji 12.000.000', 12000000, _in, 'Gaji', 'Tunai'),
+  Kasus('gaji bulan ini 8jt', 8000000, _in, 'Gaji', 'Tunai'),
+  // --- Transfer antar dompet
+  Kasus('transfer dari bca ke gopay 100rb', 100000, 'transfer', '', 'Rekening Bank', 'GoPay'),
+  Kasus('topup gopay 100rb', 100000, 'transfer', '', 'Tunai', 'GoPay'),
+  Kasus('tarik tunai 500rb', 500000, 'transfer', '', 'Rekening Bank', 'Tunai'),
+  Kasus('top up ovo 50rb dari dana', 50000, 'transfer', '', 'DANA', 'OVO'),
+  Kasus('pindah 200rb dari tunai ke bca', 200000, 'transfer', '', 'Tunai', 'Rekening Bank'),
+  Kasus('setor tunai 1jt ke bca', 1000000, 'transfer', '', 'Tunai', 'Rekening Bank'),
+  Kasus('tf bca ke dana 75rb', 75000, 'transfer', '', 'Rekening Bank', 'DANA'),
+  Kasus('isi saldo shopeepay 100rb', 100000, 'transfer', '', 'Tunai', 'ShopeePay'),
+  Kasus('topup dana 200rb dari bca', 200000, 'transfer', '', 'Rekening Bank', 'DANA'),
+  Kasus('dari gopay ke ovo 30rb', 30000, 'transfer', '', 'GoPay', 'OVO'),
+  Kasus('tarik atm 300rb', 300000, 'transfer', '', 'Rekening Bank', 'Tunai'),
+  Kasus('topup ovo 100rb dari gopay', 100000, 'transfer', '', 'GoPay', 'OVO'),
+];
